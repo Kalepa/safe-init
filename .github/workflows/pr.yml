@@ -1,0 +1,57 @@
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize, ready_for_review]
+
+permissions: {}
+
+# Branch protection requires the checks other Kalepa repos run from Kalepa/gha-workflows' pr_checks.yml.
+# A public repo can't call a workflow in an internal repo, so the job names spell out the same contexts.
+jobs:
+  check_pr_title:
+    name: "PR checks / Check PR title"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the title
+        shell: python
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          import os
+          import re
+          import sys
+
+
+          def title_problem(title):
+              if title.startswith('Revert "'):
+                  return None
+              if len(title) > 120:
+                  return "The title is longer than 120 characters."
+              if not re.search(r"\[\w{2,}-\d+\]$", title):
+                  return f"The title does not end with a ticket ID, e.g. '{title} [ENG-12345]'."
+              eng = re.search(r"\[ENG-(\d+)\]$", title)
+              if eng and int(eng.group(1)) < 37000:
+                  return "This does not seem to be a valid ENG ticket number."
+              if re.search(r"[.!?]\s", title):
+                  return "The title has more than one sentence."
+              first_word = re.match(r"[\w-]+", title)
+              if not first_word or not first_word.group().istitle():
+                  return "The title does not start with a capital letter."
+              return None
+
+
+          title = os.environ["TITLE"].strip()
+          print(f"Analyzing '{title}'")
+          problem = title_problem(title)
+          if problem:
+              print(f"::error::{problem}")
+              sys.exit(1)
+          print("The title follows the rules.")
+
+  check_pr_template_compliance:
+    name: "PR checks / Check PR template compliance"
+    runs-on: ubuntu-latest
+    steps:
+      # The shared check validates the description only against docs/pull_request_template.md, which this repo doesn't have.
+      - run: echo "No PR template in this repo, nothing to check."
