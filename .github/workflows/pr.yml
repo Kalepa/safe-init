@@ -1,0 +1,11 @@
+name: Pull Request checks
+on:
+  pull_request:
+    # The shared Claude review skips drafts and reviews a draft once it is marked ready.
+    types: [opened, reopened, edited, synchronize, ready_for_review]
+
+jobs:
+  pr_check:
+    name: "PR checks"
+    uses: Kalepa/gha-workflows/.github/workflows/pr_checks.yml@main
+    secrets: inherit
