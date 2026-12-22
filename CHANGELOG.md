@@ -1,6 +1,11 @@
 # Changelog
 
 ---
+## v2.3.0 (2026-12-22)
+### Improvements
+- `sentry-sdk` is now supported in versions 2 and 3 (was 2 only).
+- `structlog` is now supported in versions 24 to 26 (was 24 only).
+
 ## v2.2.0 (2026-10-19)
 ### Bug fixes
 - Safe Init no longer re-initializes Sentry when reporting an error if the application has already initialized it. Re-initializing replaced the application's Sentry client, discarding its options: `before_send` hooks (e.g. ones scrubbing sensitive data) were skipped, and settings such as the release and sample rates were lost for the rest of the execution.
